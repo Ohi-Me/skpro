@@ -200,6 +200,25 @@ class IID(BaseDistribution):
         """
         return self._broadcast_iid("var")
 
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, entry-wise.
+
+        Parameters
+        ----------
+        a: int or float, optional, default=2
+
+        Returns
+        -------
+        2D np.ndarray, same shape as ``self``
+            a-norm of the pdf (entry-wise)
+        """
+        res = self.distribution.pdfnorm(a=a)
+        if self.ndim == 0:
+            return res
+        if isinstance(res, pd.DataFrame):
+            res = res.values
+        return np.broadcast_to(res, self.shape).copy()
+
     def _pdf(self, x):
         """Probability density function.
 

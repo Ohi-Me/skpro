@@ -1586,18 +1586,35 @@ class BaseDistribution(BaseObject):
         Parameters
         ----------
         a: int or float, optional, default=2
+            must be positive
 
         Returns
         -------
         pd.DataFrame with same rows and columns as `self`
         each entry is :math:`\mathbb{E}[p_X(X)^{a-1}] = \int p(x)^a dx`, see above
         """
+        if not a > 0:
+            raise ValueError(f"a in pdfnorm must be positive, but found {a}")
+
         # special case: if a == 1, this is just the integral of the pdf, which is 1
         if a == 1:
             if self.ndim == 0:
                 return 1.0
             return pd.DataFrame(1.0, index=self.index, columns=self.columns)
 
+        res = self._pdfnorm(a=a)
+        if isinstance(res, np.ndarray):
+            if self.ndim == 0:
+                return res[()]
+            return pd.DataFrame(res, index=self.index, columns=self.columns)
+        return res
+
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, entry-wise.
+
+        Private method, to be implemented by subclasses.
+        The default is a Monte Carlo approximation from samples.
+        """
         approx_spl_size = self.get_tag("approx_spl")
         approx_method = (
             f"by approximating the {a}-norm of the pdf by the arithmetic mean of "

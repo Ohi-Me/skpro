@@ -61,8 +61,9 @@ class Exponential(_ScipyAdapter):
         "authors": ["ShreeshaM07"],
         # estimator tags
         # --------------
-        "capabilities:approx": ["ppf", "pdfnorm"],
+        "capabilities:approx": ["ppf"],
         "capabilities:exact": [
+            "pdfnorm",
             "mean",
             "var",
             "pdf",
@@ -76,6 +77,12 @@ class Exponential(_ScipyAdapter):
 
     # documentation hooks for formula injection
     _formula_docs = {
+        "pdfnorm": r"""
+    For ``a > 0``, the integral of the ``a``-th power of the pdf is:
+
+    .. math::
+        \int f(x)^a \, dx = \frac{\lambda^{a - 1}}{a}
+    """,
         "pdf": r"""
     The probability density function is given by:
 
@@ -158,6 +165,21 @@ class Exponential(_ScipyAdapter):
         if energy_arr.ndim > 0:
             energy_arr = energy_arr.sum(axis=1)
         return energy_arr
+
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, the integral of pdf to the power a.
+
+        Parameters
+        ----------
+        a: int or float, optional, default=2
+
+        Returns
+        -------
+        2D np.ndarray, same shape as ``self``
+            a-norm of the pdf (entry-wise)
+        """
+        rate = self._bc_params["rate"]
+        return np.exp((a - 1) * np.log(rate) - np.log(a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

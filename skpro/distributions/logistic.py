@@ -4,6 +4,7 @@
 import numpy as np
 import pandas as pd
 from scipy.integrate import quad
+from scipy.special import betaln
 
 from skpro.distributions.base import BaseDistribution
 
@@ -41,8 +42,9 @@ class Logistic(BaseDistribution):
         "authors": ["malikrafsan"],
         # estimator tags
         # --------------
-        "capabilities:approx": ["pdfnorm"],
+        "capabilities:approx": [],
         "capabilities:exact": [
+            "pdfnorm",
             "mean",
             "var",
             "pdf",
@@ -58,6 +60,12 @@ class Logistic(BaseDistribution):
 
     # documentation hooks for formula injection
     _formula_docs = {
+        "pdfnorm": r"""
+    For ``a > 0``, the integral of the ``a``-th power of the pdf is:
+
+    .. math::
+        \int f(x)^a \, dx = s^{1 - a} \, B(a, a)
+    """,
         "pdf": r"""
     The probability density function is given by:
 
@@ -261,6 +269,21 @@ class Logistic(BaseDistribution):
         if np.ndim(energy_arr) > 1:
             energy_arr = energy_arr.sum(axis=1)
         return energy_arr
+
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, the integral of pdf to the power a.
+
+        Parameters
+        ----------
+        a: int or float, optional, default=2
+
+        Returns
+        -------
+        2D np.ndarray, same shape as ``self``
+            a-norm of the pdf (entry-wise)
+        """
+        scale = self._bc_params["scale"]
+        return np.exp((1 - a) * np.log(scale) + betaln(a, a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

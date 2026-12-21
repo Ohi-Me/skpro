@@ -35,6 +35,14 @@ class Uniform(BaseDistribution):
     """  # noqa E501
 
     _formula_docs = {
+        "pdfnorm": r"""
+    For ``a > 0``, the integral of the ``a``-th power of the pdf is:
+
+    .. math::
+        \int f(x)^a \, dx = (u - l)^{1 - a}
+
+    where :math:`l` is ``lower`` and :math:`u` is ``upper``.
+    """,
         "pdf": r"""
     For lower bound :math:`a` and upper bound :math:`b`,
     the probability density function is given by:
@@ -112,8 +120,17 @@ class Uniform(BaseDistribution):
 
     _tags = {
         "authors": ["an20805", "Vidit-lab"],
-        "capabilities:approx": ["pdfnorm"],
-        "capabilities:exact": ["pdf", "log_pdf", "cdf", "ppf", "mean", "var", "energy"],
+        "capabilities:approx": [],
+        "capabilities:exact": [
+            "pdfnorm",
+            "pdf",
+            "log_pdf",
+            "cdf",
+            "ppf",
+            "mean",
+            "var",
+            "energy",
+        ],
         "distr:measuretype": "continuous",
         "distr:paramtype": "parametric",
         "broadcast_init": "on",
@@ -304,6 +321,22 @@ class Uniform(BaseDistribution):
         if energy_arr.ndim > 0:
             energy_arr = np.sum(energy_arr, axis=1)
         return energy_arr
+
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, the integral of pdf to the power a.
+
+        Parameters
+        ----------
+        a: int or float, optional, default=2
+
+        Returns
+        -------
+        2D np.ndarray, same shape as ``self``
+            a-norm of the pdf (entry-wise)
+        """
+        lower = self._bc_params["lower"]
+        upper = self._bc_params["upper"]
+        return np.exp((1 - a) * np.log(upper - lower))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

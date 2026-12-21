@@ -47,8 +47,17 @@ class Laplace(BaseDistribution):
         "authors": ["fkiraly"],
         # estimator tags
         # --------------
-        "capabilities:approx": ["pdfnorm"],
-        "capabilities:exact": ["mean", "var", "energy", "pdf", "log_pdf", "cdf", "ppf"],
+        "capabilities:approx": [],
+        "capabilities:exact": [
+            "pdfnorm",
+            "mean",
+            "var",
+            "energy",
+            "pdf",
+            "log_pdf",
+            "cdf",
+            "ppf",
+        ],
         "distr:measuretype": "continuous",
         "distr:paramtype": "parametric",
         "broadcast_init": "on",
@@ -56,6 +65,12 @@ class Laplace(BaseDistribution):
 
     # documentation hooks for formula injection
     _formula_docs = {
+        "pdfnorm": r"""
+    For ``a > 0``, the integral of the ``a``-th power of the pdf is:
+
+    .. math::
+        \int f(x)^a \, dx = \frac{(2 b)^{1 - a}}{a}
+    """,
         "pdf": r"""
     The probability density function is given by:
 
@@ -255,6 +270,21 @@ class Laplace(BaseDistribution):
         sgn_arr = np.sign(p - 0.5)
         icdf_arr = mu - sc * sgn_arr * np.log(1 - 2 * np.abs(p - 0.5))
         return icdf_arr
+
+    def _pdfnorm(self, a=2):
+        """Return a-norm of the pdf, the integral of pdf to the power a.
+
+        Parameters
+        ----------
+        a: int or float, optional, default=2
+
+        Returns
+        -------
+        2D np.ndarray, same shape as ``self``
+            a-norm of the pdf (entry-wise)
+        """
+        scale = self._bc_params["scale"]
+        return np.exp((1 - a) * np.log(2 * scale) - np.log(a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):
