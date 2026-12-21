@@ -179,7 +179,7 @@ class Exponential(_ScipyAdapter):
             a-norm of the pdf (entry-wise)
         """
         rate = self._bc_params["rate"]
-        return (1.0 * rate) ** (a - 1) / a
+        return np.exp((a - 1) * np.log(rate) - np.log(a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

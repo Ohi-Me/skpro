@@ -1586,12 +1586,16 @@ class BaseDistribution(BaseObject):
         Parameters
         ----------
         a: int or float, optional, default=2
+            must be positive
 
         Returns
         -------
         pd.DataFrame with same rows and columns as `self`
         each entry is :math:`\mathbb{E}[p_X(X)^{a-1}] = \int p(x)^a dx`, see above
         """
+        if not a > 0:
+            raise ValueError(f"a in pdfnorm must be positive, but found {a}")
+
         # special case: if a == 1, this is just the integral of the pdf, which is 1
         if a == 1:
             if self.ndim == 0:

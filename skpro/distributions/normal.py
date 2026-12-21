@@ -290,7 +290,8 @@ class Normal(BaseDistribution):
             a-norm of the pdf (entry-wise)
         """
         sigma = self._bc_params["sigma"]
-        return (2 * np.pi * sigma**2) ** ((1 - a) / 2) / np.sqrt(a)
+        log_norm = 0.5 * np.log(2 * np.pi) + np.log(sigma)
+        return np.exp((1 - a) * log_norm - 0.5 * np.log(a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

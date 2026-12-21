@@ -4,7 +4,7 @@
 import numpy as np
 import pandas as pd
 from scipy.integrate import quad
-from scipy.special import beta
+from scipy.special import betaln
 
 from skpro.distributions.base import BaseDistribution
 
@@ -283,7 +283,7 @@ class Logistic(BaseDistribution):
             a-norm of the pdf (entry-wise)
         """
         scale = self._bc_params["scale"]
-        return (1.0 * scale) ** (1 - a) * beta(a, a)
+        return np.exp((1 - a) * np.log(scale) + betaln(a, a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

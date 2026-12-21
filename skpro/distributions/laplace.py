@@ -284,7 +284,7 @@ class Laplace(BaseDistribution):
             a-norm of the pdf (entry-wise)
         """
         scale = self._bc_params["scale"]
-        return (2.0 * scale) ** (1 - a) / a
+        return np.exp((1 - a) * np.log(2 * scale) - np.log(a))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):

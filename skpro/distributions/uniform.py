@@ -336,7 +336,7 @@ class Uniform(BaseDistribution):
         """
         lower = self._bc_params["lower"]
         upper = self._bc_params["upper"]
-        return (1.0 * (upper - lower)) ** (1 - a)
+        return np.exp((1 - a) * np.log(upper - lower))
 
     @classmethod
     def get_test_params(cls, parameter_set="default"):
